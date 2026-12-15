@@ -57,6 +57,9 @@ const OBJ=[['Moon',1.3/3.156e7],['Sun',500/3.156e7],['Alpha Centauri',4.34],['Po
 function objHtml(o){const p=['You see it as it was <b>'+fmt(o.y,'')+' ago</b>'+(o.y>=1&&o.y<=30000?' (\u2248'+yl(o.y)+')':'')+'.'];
 if(o.y<2e7)p.push('It is about <b>'+fmt(o.y,'light-')+'</b> away.');else{const D=ringD(mkL(o.L));p.push('The light traveled for '+fmt(o.y,'')+'. The object is now about <b>'+(D<1?Math.round(D*1000)+' million':D.toFixed(1)+' billion')+' light-years</b> away (comoving).')}
 if(o.note)p.push(o.note);return '<b style="color:#ffd27a">'+o.n+'</b><br>'+p.join('<br>')}
+const SH={'Polaris and the Pleiades':'Polaris, Pleiades','Large Magellanic Cloud':'LMC','Andromeda Galaxy':'Andromeda','JWST record galaxy':'JWST galaxy','Alpha Centauri':'Alpha Cen',"Orion's Belt":'Orion Belt'};
+function sf(y){const s=y*3.156e7;if(s<90)return s.toFixed(1)+' s';if(s<5400)return Math.round(s/60)+' min';if(y<1000)return (y<10?y.toFixed(1):Math.round(y))+' yr';if(y<1e6)return Math.round(y).toLocaleString()+' yr';if(y<1e9)return +(y/1e6).toPrecision(3)+' Myr';return +(y/1e9).toPrecision(3)+' Gyr'}
+function lblO(o){return (SH[o.n]||o.n)+' '+sf(o.y)+(o.y>=1&&o.y<=30000?' \u2248'+yl(o.y):'')}
 let dots=[],sel=null;
 const POP=$('pop');
 function placePop(d){const W=innerWidth,Hh=innerHeight,ph=POP.offsetHeight;let x=Math.min(Math.max(d.x-110,8),W-228),y=d.y>Hh*.5?d.y-ph-16:d.y+16;POP.style.left=x+'px';POP.style.top=Math.max(8,y)+'px'}
@@ -77,7 +80,7 @@ if(cur>=T1-.01){
  const ray=[pt(src,th(src))];for(const r of TS)if(r.L<L)ray.push(pt(r,th(r)));ray.push(pt(eR,0));
  line(ray,'#fff',3);
  let idx=0;
- for(const o of OBJ){if(!(w[2]>.5||o.L>=0.03))continue;const r=mkL(o.L),side=(idx++%2)?-1:1,p=pt(r,side*th(r));g.fillStyle='#ffd27a';g.beginPath();g.arc(p[0],p[1],4,0,7);g.fill();dots.push({x:p[0],y:p[1],key:'o'+o.n,L:o.L,html:objHtml(o)})}
+ for(const o of OBJ){if(!(w[2]>.5||o.L>=0.03))continue;const r=mkL(o.L),side=(idx++%2)?-1:1,p=pt(r,side*th(r));g.fillStyle='#ffd27a';g.beginPath();g.arc(p[0],p[1],4,0,7);g.fill();g.font='10px system-ui';g.fillStyle='rgba(255,233,176,.95)';g.textAlign=side>0?'left':'right';g.fillText(lblO(o),p[0]+side*7,p[1]+3);g.textAlign='left';dots.push({x:p[0],y:p[1],key:'o'+o.n,L:o.L,html:objHtml(o)})}
  const s=pt(src,th(src));g.fillStyle='#fff';g.beginPath();g.arc(s[0],s[1],4,0,7);g.fill();
  const e=pt(eR,0);g.fillStyle='rgba(111,195,255,.25)';g.beginPath();g.arc(e[0],e[1],12,0,7);g.fill();g.fillStyle='#6fc3ff';g.beginPath();g.arc(e[0],e[1],6,0,7);g.fill();g.font='11px system-ui';g.textAlign='left';g.fillText('Earth',e[0]+10,e[1]-8);
  dots.push({x:e[0],y:e[1],key:'earth',html:'<b style="color:#6fc3ff">Earth (you, now)</b><br>Every gold dot is something whose light is reaching you at this moment.'});
