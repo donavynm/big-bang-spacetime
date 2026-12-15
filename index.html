@@ -44,18 +44,24 @@ $('b1').onclick=()=>$('L').value=0.0025;$('b2').onclick=()=>$('L').value=10;$('b
 $('bk').onclick=()=>{kt=kt?0:1;$('bk').textContent='Axis: '+(kt?'linear':'log')};
 function line(pts,c,w){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 
-function ruler(){const W=cv.width,y=cv.height-$('ui').offsetHeight-46,x0=22,x1=W-22,MX=17.64;
+function ruler(){const W=cv.width,y=cv.height-$('ui').offsetHeight-46,x0=22,x1=W-22,MX=17.64,YR=3.156e7,Y=new Date().getFullYear(),yr=n=>Math.round(Y-n);
 const X=s=>x0+(x1-x0)*Math.log10(Math.max(s,1))/MX;
 g.strokeStyle='rgba(207,216,255,.6)';g.lineWidth=2;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();
 g.font='10px system-ui';g.textAlign='center';g.fillStyle='rgba(207,216,255,.7)';g.lineWidth=1;
-const T=[[1,'1 s'],[60,'1 min'],[3600,'1 hr'],[86400,'1 day'],[3.156e7,'1 yr'],[3.156e10,'1,000 yr'],[3.156e13,'1 Myr'],[3.156e16,'1 Gyr']];
-for(const [s,n] of T){const x=X(s);g.beginPath();g.moveTo(x,y-3);g.lineTo(x,y+3);g.stroke();if(s!=3.156e10&&s!=86400)g.fillText(n,x,y+13)}
-const yr=new Date(Date.now()-4.34*3.156e7*1000).getFullYear();
-const M=[[1.3,'Moon: 1.3 s',-1,'c'],[500,'Sun: 8 min',1,'c'],[4.34*3.156e7,'Alpha Centauri: 4.3 yrs (\u2248'+yr+')',-1,'c'],[2.5e6*3.156e7,'Andromeda: 2.5 Myr',-1,'c'],[13.4e9*3.156e7,'JWST galaxy: 13.4 Gyr',-1,'r'],[(13.79-0.00037)*1e9*3.156e7,'CMB: 13.79 Gyr',1,'r']];
-for(const [s,n,d,al] of M){const x=X(s);g.fillStyle='#ffd27a';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.textAlign=al=='r'?'right':'center';g.font='11px system-ui';g.fillText(n,al=='r'?x+4:x,d<0?y-9:y+26)}
-g.textAlign='left';g.fillStyle='#6fc3ff';g.font='11px system-ui';g.fillText('\u25CF NOW (Earth)',x0,y-24+ -10);
-const Ls=(NOW-0)*0+parseFloat($('L').value)*1e9*3.156e7,xl=X(Ls);g.fillStyle='#fff';g.beginPath();g.moveTo(xl,y+3);g.lineTo(xl-5,y+11);g.lineTo(xl+5,y+11);g.fill();
-g.fillStyle='rgba(207,216,255,.8)';g.textAlign='left';g.fillText('How far back each light source looks (log scale, from now)',x0,y-44);g.textAlign='left'}
+const T=[[1,'1 s'],[60,'1 min'],[3600,'1 hr'],[86400,'1 day'],[YR,'1 yr'],[1000*YR,'1,000 yr'],[1e6*YR,'1 Myr'],[1e9*YR,'1 Gyr']];
+for(const [s,n] of T){const x=X(s);g.beginPath();g.moveTo(x,y-3);g.lineTo(x,y+3);g.stroke();if(n!='1 day')g.fillText(n,x,y+13)}
+const M=[[1.3,'Moon: 1.3 s',-2,'l'],[500,'Sun: 8 min',2,'c'],[4.34*YR,'Alpha Cen: 4.3 yrs (\u2248'+yr(4.34)+')',-1,'c'],
+[100*YR,'Big Dipper: 80\u2013123 yrs (\u2248'+yr(123)+'\u2013'+yr(80)+')',-3,'c'],[440*YR,'Polaris, Pleiades: ~440 yrs (\u2248'+yr(440)+')',-4,'c'],
+[1250*YR,"Orion's Belt: ~1,250 yrs (\u2248"+yr(1250)+')',1,'c'],[2.5e6*YR,'Andromeda: 2.5 Myr',-2,'r'],[13.4e9*YR,'JWST galaxy: 13.4 Gyr',-1,'r'],[(13.79-0.00037)*1e9*YR,'CMB: 13.79 Gyr',2,'r']];
+g.font='11px system-ui';
+for(const [s,n,row,al] of M){const x=X(s),w=g.measureText(n).width,ty=row<0?y-10-14*(-row-1):y+26+14*(row-1);
+let tx=x;if(al=='l')tx=x0;else if(al=='r')tx=Math.min(x+4,W-6);else tx=Math.max(w/2+6,Math.min(W-w/2-6,x));
+g.strokeStyle='rgba(255,210,122,.3)';g.beginPath();g.moveTo(x,row<0?y-4:y+4);g.lineTo(x,row<0?ty+3:ty-10);g.stroke();
+g.fillStyle='#ffd27a';g.beginPath();g.arc(x,y,4,0,7);g.fill();
+g.textAlign=al=='l'?'left':al=='r'?'right':'center';g.fillText(n,tx,ty)}
+g.textAlign='left';g.fillStyle='#6fc3ff';g.fillText('\u25CF NOW (Earth)',x0,y+26);
+const xl=X(parseFloat($('L').value)*1e9*YR);g.fillStyle='#fff';g.beginPath();g.moveTo(xl,y+3);g.lineTo(xl-5,y+11);g.lineTo(xl+5,y+11);g.fill();
+g.fillStyle='rgba(207,216,255,.8)';g.fillText('How far back each light source looks (log scale, from now)',x0,y-82)}
 function draw(){g.clearRect(0,0,cv.width,cv.height);k+=(kt-k)*.08;
 const cur=T0+(T1-T0)*$('s').value/1000,M=64;
 for(let i=0;i<TS.length;i+=2){const t=TS[i];if(t>cur)break;const r=R(t);const ps=[];for(let j=0;j<=M;j++)ps.push(pt(t,j/M*6.2832));line(ps,col(t,.4),1)}
@@ -70,7 +76,7 @@ if(cur>=T1-.01){
  const th0=theta(te),ray=[pt(te,th0)];for(const t of TS)if(t>te)ray.push(pt(t,theta(t)));ray.push(pt(T1,0));
  line(ray,'#fff',3);
  const s=pt(te,th0);g.fillStyle='#fff';g.beginPath();g.arc(s[0],s[1],5,0,7);g.fill();g.fillStyle='#fff';g.fillText('Source then',s[0]+8,s[1]);
- const e=pt(T1,0);g.fillStyle='rgba(111,195,255,.25)';g.beginPath();g.arc(e[0],e[1],12,0,7);g.fill();g.fillStyle='#6fc3ff';g.beginPath();g.arc(e[0],e[1],6,0,7);g.fill();g.fillText('Earth (you, now)',e[0]+10,e[1]-8);g.fillStyle='#ffd27a';g.fillText('Alpha Centauri light = \u2248'+new Date(Date.now()-4.34*3.156e7*1000).getFullYear()+' (same dot at this scale)',e[0]+10,e[1]+8);
+ const e=pt(T1,0);g.fillStyle='rgba(111,195,255,.25)';g.beginPath();g.arc(e[0],e[1],12,0,7);g.fill();g.fillStyle='#6fc3ff';g.beginPath();g.arc(e[0],e[1],6,0,7);g.fill();g.fillText('Earth (you, now)',e[0]+10,e[1]-8);g.fillStyle='#ffd27a';g.fillText('All nearby stars (Alpha Cen, Polaris, Orion\u2019s Belt) land on this dot at this scale',e[0]+10,e[1]+8);
  $('look').innerHTML='Light you see <b>now</b> left its source <b>'+(L<1?(L*1000).toFixed(1)+' million years':L.toFixed(2)+' billion years')+'</b> ago. That source is now about <b>'+Dist(te).toFixed(1)+' billion light-years</b> away (comoving).'}
 else $('look').textContent='Move the time slice to the top to see Earth and the light cone.';
 $('now').textContent='Time slice: '+lab(cur)+' after the Big Bang';$('tl').textContent='';$('ll').textContent=L.toFixed(3)+' Gyr';
